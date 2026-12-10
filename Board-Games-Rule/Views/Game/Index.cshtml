@@ -1,11 +1,80 @@
 @model GameViewModel
-@{ ViewData["Title"] = Model.Title + " rules"; }
+@{ 
+    ViewData["Title"] = Model.Title + " rules";
+}
+
 <a class="back" asp-controller="Home" asp-action="Index">← All games</a>
-<section class="card hero-game"><img src="~/@Model.ImagePath" alt="@Model.Title cover" style="width:170px;max-width:35%;object-fit:contain;border-radius:12px"/><div class="hero-info"><span class="eyebrow">Game details</span><h1>@Model.Title</h1><p>Rules, questions and answers for @Model.Title.</p><div class="actions"><a class="btn btn-secondary" href="@Model.RulebookUrl" target="_blank" rel="noopener noreferrer">📖 View rulebook ↗</a></div></div></section>
-<div class="section-heading"><h2>@Model.Title questions &amp; answers</h2><a class="btn btn-accent btn-small" asp-controller="Create" asp-action="Question" asp-route-gameName="@Model.Title">＋ Ask a question</a></div>
-<label class="label" for="question-search">Search @Model.Title answers</label><div class="search"><input type="search" id="question-search" data-question-filter placeholder="Search questions..." aria-label="Search questions"/><button class="btn btn-primary" type="button" onclick="document.getElementById('question-search').focus()">Search</button></div>
-<div class="section-heading"><h2>Community discussions</h2><span class="meta">@Model.Questions.Count questions</span></div>
-<div class="question-list">@foreach (var q in Model.Questions) {
-<article class="card question-card" data-question-text="@((q.Header + " " + q.Body).ToLowerInvariant())"><div class="vote"><span>▲</span><span>@q.UpvoteCount</span></div><div class="question-body"><div class="tag-row"><span class="tag">@Model.Title rules</span></div><h3>@q.Header</h3><p>@q.Body</p><div class="question-footer"><span class="meta">@q.Username</span><a class="btn btn-secondary btn-small" asp-controller="Question" asp-action="Index" asp-route-questionId="@q.QuestionId">View answers →</a></div></div></article>
-}</div>
-<div class="section-heading"><h2>Ratings</h2><a asp-controller="Create" asp-action="Rating" asp-route-gameName="@Model.Title">Rate the game</a></div><p class="meta">Average: @Model.AverageRating / 5 · @Model.Ratings.Count ratings</p>
+
+<section class="card hero-game">
+	<img src="~/@Model.ImagePath" alt="@Model.Title cover" style="width:170px;max-width:35%;object-fit:contain;border-radius:12px"/>
+	<div class="hero-info">
+		<span class="eyebrow">Game details</span>
+		<h1>@Model.Title</h1>
+		<p>Rules, questions and answers for @Model.Title.</p>
+		<div class="actions">
+			<a class="btn btn-secondary" href="@Model.RulebookUrl" target="_blank" rel="noopener noreferrer">📖 View rulebook ↗</a>
+		</div>
+	</div>
+</section>
+
+<div class="section-heading">
+    <h2>@Model.Title questions &amp; answers</h2>
+    <a class="btn btn-accent btn-small"
+       asp-controller="Create"
+       asp-action="Question"
+       asp-route-gameName="@Model.Title">＋ Ask a question</a>
+</div>
+
+<label class="label" for="question-search">Search @Model.Title answers</label>
+<div class="search">
+    <input type="search"
+           id="question-search"
+           data-question-filter
+           placeholder="Search questions..."
+           aria-label="Search questions" />
+    <button class="btn btn-primary"
+            type="button"
+            onclick="document.getElementById('question-search').focus()">
+        Search
+    </button>
+</div>
+
+<div class="section-heading">
+    <h2>Community discussions</h2>
+    <span class="meta">@Model.Questions.Count questions</span>
+</div>
+
+<div class="question-list">
+    @foreach (var q in Model.Questions)
+    {
+        <article class="card question-card"
+                 data-question-text="@((q.Header + " " + q.Body).ToLowerInvariant())">
+            <div class="vote">
+                <span>▲</span>
+                <span>@q.UpvoteCount</span>
+            </div>
+            <div class="question-body">
+                <div class="tag-row">
+                    <span class="tag">@Model.Title rules</span>
+                </div>
+                <h3>@q.Header</h3>
+                <p>@q.Body</p>
+                <div class="question-footer">
+                    <span class="meta">@q.Username</span>
+                    <a class="btn btn-secondary btn-small"
+                       asp-controller="Question"
+                       asp-action="Index"
+                       asp-route-questionId="@q.QuestionId">View answers →</a>
+                </div>
+            </div>
+        </article>
+    }
+</div>
+
+<div class="section-heading">
+    <h2>Ratings</h2>
+    <a asp-controller="Create"
+       asp-action="Rating"
+       asp-route-gameName="@Model.Title">Rate the game</a>
+</div>
+<p class="meta">Average: @Model.AverageRating / 5 · @Model.Ratings.Count ratings</p>

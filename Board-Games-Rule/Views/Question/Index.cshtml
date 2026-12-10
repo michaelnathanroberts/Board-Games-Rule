@@ -1,14 +1,109 @@
 @model Question
-@{ ViewData["Title"] = Model.Header; }
-<a class="back" asp-controller="Game" asp-action="Index" asp-route-name="@Model.Game.Title">← Back to @Model.Game.Title questions</a>
+@{
+    ViewData["Title"] = Model.Header;
+}
+
+<a class="back"
+   asp-controller="Game"
+   asp-action="Index"
+   asp-route-name="@Model.Game.Title">← Back to @Model.Game.Title questions</a>
+
 <div class="eyebrow">@Model.Game.Title / Discussion</div>
-<section class="question-detail"><span class="tag">Question</span><h1>@Model.Header</h1><p>@Model.Body</p><div class="split"><span class="meta">Asked by @Model.Username</span><span class="meta">▲ <span id="question-upvotes">@Model.UpvoteCount</span> votes</span></div><div class="actions"><button class="btn btn-secondary btn-small" onclick="voteQuestion(true)">▲ Upvote</button><button class="btn btn-secondary btn-small" onclick="voteQuestion(false)">▼ Downvote</button></div></section>
-<div class="answers-title"><h2>Community answers</h2>@if (!Model.Answers.Any()) { <span class="status">Awaiting reply</span> } else { <span class="status answered">@Model.Answers.Count replies</span> }</div>
-<div class="answers">@foreach (var a in Model.Answers) {
-<article class="card card-pad answer-card house"><div class="answer-head"><span class="tag tag-house">Community response</span><span class="meta">@a.Username</span></div><p>@a.Content</p><span class="meta">▲ <span id="answer-@a.AnswerId-upvotes">@a.UpvoteCount</span> helpful votes</span><div class="actions"><button class="btn btn-secondary btn-small" type="button" onclick="voteAnswer(@a.AnswerId,true)">▲</button><button class="btn btn-secondary btn-small" type="button" onclick="voteAnswer(@a.AnswerId,false)">▼</button></div></article>
-}</div>
-<p><a class="source-link" href="@Model.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">📖 Read the rulebook ↗</a></p><a class="btn btn-primary" asp-controller="Create" asp-action="Answer" asp-route-questionId="@Model.QuestionId">Post an answer</a>
+
+<section class="question-detail">
+    <span class="tag">Question</span>
+    <h1>@Model.Header</h1>
+    <p>@Model.Body</p>
+    <div class="split">
+        <span class="meta">Asked by @Model.Username</span>
+        <span class="meta">▲ <span id="question-upvotes">@Model.UpvoteCount</span> votes</span>
+    </div>
+    <div class="actions">
+        <button class="btn btn-secondary btn-small"
+                type="button"
+                onclick="voteQuestion(true)">
+            ▲ Upvote
+        </button>
+        <button class="btn btn-secondary btn-small"
+                type="button"
+                onclick="voteQuestion(false)">
+            ▼ Downvote
+        </button>
+    </div>
+</section>
+
+<div class="answers-title">
+    <h2>Community answers</h2>
+    @if (!Model.Answers.Any())
+    {
+        <span class="status">Awaiting reply</span>
+    }
+    else
+    {
+        <span class="status answered">@Model.Answers.Count replies</span>
+    }
+</div>
+
+<div class="answers">
+    @foreach (var a in Model.Answers)
+    {
+        <article class="card card-pad answer-card house">
+            <div class="answer-head">
+                <span class="tag tag-house">Community response</span>
+                <span class="meta">@a.Username</span>
+            </div>
+            <p>@a.Content</p>
+            <span class="meta">▲ <span id="answer-@a.AnswerId-upvotes">@a.UpvoteCount</span> helpful votes</span>
+            <div class="actions">
+                <button class="btn btn-secondary btn-small"
+                        type="button"
+                        onclick="voteAnswer(@a.AnswerId, true)">
+                    ▲
+                </button>
+                <button class="btn btn-secondary btn-small"
+                        type="button"
+                        onclick="voteAnswer(@a.AnswerId, false)">
+                    ▼
+                </button>
+            </div>
+        </article>
+    }
+</div>
+
+<p>
+    <a class="source-link"
+       href="@Model.Game.RulebookUrl"
+       target="_blank"
+       rel="noopener noreferrer">📖 Read the rulebook ↗</a>
+</p>
+
+<a class="btn btn-primary"
+   asp-controller="Create"
+   asp-action="Answer"
+   asp-route-questionId="@Model.QuestionId">Post an answer</a>
+
 <script>
-async function voteQuestion(up) { try { const r=await fetch('/Question/'+(up?'UpvoteQuestion':'DownvoteQuestion')+'?questionId=@Model.QuestionId');if(r.ok){const v=await r.json();document.getElementById('question-upvotes').textContent=v.upvotes;} }catch(e){console.error(e);} }
-async function voteAnswer(id,up) {try {const r=await fetch('/Question/'+(up?'UpvoteAnswer':'DownvoteAnswer')+'?answerId='+id);if(r.ok){const v=await r.json();document.getElementById('answer-'+id+'-upvotes').textContent=v.upvotes;}}catch(e){console.error(e);} }
+    async function voteQuestion(up) {
+        try {
+            const r = await fetch('/Question/' + (up ? 'UpvoteQuestion' : 'DownvoteQuestion') + '?questionId=@Model.QuestionId');
+            if (r.ok) {
+                const v = await r.json();
+                document.getElementById('question-upvotes').textContent = v.upvotes;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function voteAnswer(id, up) {
+        try {
+            const r = await fetch('/Question/' + (up ? 'UpvoteAnswer' : 'DownvoteAnswer') + '?answerId=' + id);
+            if (r.ok) {
+                const v = await r.json();
+                document.getElementById('answer-' + id + '-upvotes').textContent = v.upvotes;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
 </script>

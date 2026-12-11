@@ -1,3 +1,51 @@
 @model AskQuestionVm
-@{ViewData["Title"]="Ask a question";}
-<a class="back" asp-controller="Game" asp-action="Details" asp-route-id="@Model.GameId">← Back to @Model.GameName questions</a><div class="eyebrow">@Model.GameName / New question</div><h1 class="page-title">Ask the community</h1><p class="lead">Describe the rule you're unsure about. You are asking a question for <strong>@Model.GameName</strong>.</p><form class="card card-pad form-grid" asp-controller="Question" asp-action="Ask" method="post"><input type="hidden" asp-for="GameId"/><div><label class="label" asp-for="Header">Question title</label><input class="field" asp-for="Header" maxlength="140" required placeholder="e.g. Can I stack a Draw Two on a Draw Two?"/></div><div><label class="label" asp-for="Body">Explain your situation</label><textarea class="field" asp-for="Body" rows="7" required placeholder="What happened during your game? Which rule is unclear?"></textarea><p class="help">Include useful details but avoid personal information.</p></div><div><label class="label" asp-for="Username">Display name</label><input class="field" asp-for="Username" maxlength="50" required placeholder="Your name"/></div><button class="btn btn-primary" type="submit">Post question</button><p class="help">The game is selected automatically; there is no extra game field.</p></form>
+@{
+    ViewData["Title"] = "Ask a question";
+}
+
+<a class="back"
+   asp-controller="Game"
+   asp-action="Details"
+   asp-route-id="@Model.GameId">← Back to @Model.GameName questions</a>
+
+<div class="eyebrow">@Model.GameName / New question</div>
+<h1 class="page-title">Ask the community</h1>
+<p class="lead">Describe the rule you're unsure about. You are asking a question for <strong>@Model.GameName</strong>.</p>
+
+<form class="card card-pad form-grid"
+      asp-controller="Question"
+      asp-action="Ask"
+      method="post">
+    <input type="hidden" asp-for="GameId" />
+
+    <div>
+        <label class="label" asp-for="Header">Question title</label>
+        <input class="field"
+               asp-for="Header"
+               maxlength="140"
+               required
+               placeholder="e.g. Can I stack a Draw Two on a Draw Two?" />
+    </div>
+
+    <div>
+        <label class="label" asp-for="Body">Explain your situation</label>
+        <textarea class="field"
+                  asp-for="Body"
+                  rows="7"
+                  required
+                  placeholder="What happened during your game? Which rule is unclear?"></textarea>
+        <p class="help">Include useful details but avoid personal information.</p>
+    </div>
+
+    <div>
+        <label class="label" asp-for="Username">Display name</label>
+        <input class="field"
+               asp-for="Username"
+               maxlength="50"
+               required
+               placeholder="Your name" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Post question</button>
+    <p class="help">The game is selected automatically; there is no extra game field.</p>
+</form>

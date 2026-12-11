@@ -1,4 +1,90 @@
-@if (TempData["DemoPostNotice"] != null) { <p class="notice" role="status">@TempData["DemoPostNotice"]</p> }
+@if (TempData["DemoPostNotice"] != null)
+{
+    <p class="notice" role="status">@TempData["DemoPostNotice"]</p>
+}
+
 @model GamePageVm
-@{ViewData["Title"]=$"{Model.Game.Name} questions";}
-<a class="back" asp-controller="Home" asp-action="Index">← All games</a><section class="card hero-game"><div class="game-cover @Model.Game.CoverClass">@Model.Game.Name</div><div class="hero-info"><span class="eyebrow">Game details</span><h1>@Model.Game.Name</h1><p>@Model.Game.Description</p><div class="actions"><a class="btn btn-secondary" href="@Model.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">📖 View official rulebook ↗</a></div></div></section><div class="section-heading"><h2>UNO questions & answers</h2><a class="btn btn-accent btn-small" asp-controller="Question" asp-action="Ask" asp-route-gameId="@Model.Game.Id">＋ Ask a question</a></div><label for="question-search" class="label">Search UNO answers</label><div class="search"><input type="search" id="question-search" data-question-filter placeholder="Search UNO answers..." aria-label="Search UNO answers"/><button class="btn btn-primary" type="button">Search</button></div><div class="section-heading"><h2>Community discussions</h2><span class="meta">@Model.Questions.Count() questions</span></div><div class="question-list">@foreach(var q in Model.Questions){<article class="card question-card" data-question-text="@((q.Header+" "+q.Body).ToLowerInvariant())"><div class="vote"><button type="button" data-vote aria-pressed="false" aria-label="Upvote question">▲</button><span data-count>@q.UpvoteCount</span></div><div class="question-body"><div class="tag-row"><span class="tag">UNO rules</span>@if(q.AnswerCount==0){<span class="status">Awaiting reply</span>}else if(q.HasOfficialAnswer){<span class="tag tag-official">Official source cited</span>}</div><h3>@q.Header</h3><p>@q.Body</p><div class="question-footer"><span class="meta">@q.Username · @q.AnswerCount replies</span><a class="btn btn-secondary btn-small" asp-controller="Question" asp-action="Details" asp-route-id="@q.Id">@((q.AnswerCount>0)?"View answers →":"View question →")</a></div></div></article>}</div>
+
+@{
+    ViewData["Title"] = $"{Model.Game.Name} questions";
+}
+
+<a class="back" asp-controller="Home" asp-action="Index">← All games</a>
+
+<section class="card hero-game">
+    <div class="game-cover @Model.Game.CoverClass">@Model.Game.Name</div>
+    <div class="hero-info">
+        <span class="eyebrow">Game details</span>
+        <h1>@Model.Game.Name</h1>
+        <p>@Model.Game.Description</p>
+        <div class="actions">
+            <a class="btn btn-secondary"
+               href="@Model.Game.RulebookUrl"
+               target="_blank"
+               rel="noopener noreferrer">📖 View official rulebook ↗</a>
+        </div>
+    </div>
+</section>
+
+<div class="section-heading">
+    <h2>@Model.Game.Name questions &amp; answers</h2>
+    <a class="btn btn-accent btn-small"
+       asp-controller="Question"
+       asp-action="Ask"
+       asp-route-gameId="@Model.Game.Id">＋ Ask a question</a>
+</div>
+
+<label for="question-search" class="label">Search UNO answers</label>
+<div class="search">
+    <input type="search"
+           id="question-search"
+           data-question-filter
+           placeholder="Search @Model.Game.Name answers..."
+           aria-label="Search @Model.Game.Name answers" />
+    <button class="btn btn-primary" type="button">Search</button>
+</div>
+
+<div class="section-heading">
+    <h2>Community discussions</h2>
+    <span class="meta">@Model.Questions.Count() questions</span>
+</div>
+
+<div class="question-list">
+    @foreach (var q in Model.Questions)
+    {
+        <article class="card question-card"
+                 data-question-text="@((q.Header + " " + q.Body).ToLowerInvariant())">
+            <div class="vote">
+                <button type="button"
+                        data-vote
+                        aria-pressed="false"
+                        aria-label="Upvote question">
+                    ▲
+                </button>
+                <span data-count>@q.UpvoteCount</span>
+            </div>
+            <div class="question-body">
+                <div class="tag-row">
+                    <span class="tag">@Model.Game.Name rules</span>
+                    @if (q.AnswerCount == 0)
+                    {
+                        <span class="status">Awaiting reply</span>
+                    }
+                    else if (q.HasOfficialAnswer)
+                    {
+                        <span class="tag tag-official">Official source cited</span>
+                    }
+                </div>
+                <h3>@q.Header</h3>
+                <p>@q.Body</p>
+                <div class="question-footer">
+                    <span class="meta">@q.Username · @q.AnswerCount replies</span>
+                    <a class="btn btn-secondary btn-small"
+                       asp-controller="Question"
+                       asp-action="Details"
+                       asp-route-id="@q.Id">@((q.AnswerCount > 0) ? "View answers →" : "View question →")</a>
+                </div>
+            </div>
+        </article>
+    }
+</div>

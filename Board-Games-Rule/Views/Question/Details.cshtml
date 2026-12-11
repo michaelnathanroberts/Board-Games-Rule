@@ -1,3 +1,74 @@
 @model QuestionPageVm
-@{ViewData["Title"]="Answers";}
-<a class="back" asp-controller="Game" asp-action="Details" asp-route-id="@Model.Question.GameId">← Back to UNO questions</a><div class="eyebrow">UNO / Discussion</div><section class="question-detail"><span class="tag">Question</span><h1>@Model.Question.Header</h1><p>@Model.Question.Body</p><div class="split"><span class="meta">Asked by @Model.Question.Username</span><span class="meta">▲ @Model.Question.UpvoteCount votes</span></div></section><div class="answers-title"><h2>Community answers</h2>@if(!Model.Answers.Any()){<span class="status">Awaiting reply</span>}else{<span class="status answered">@Model.Answers.Count() replies</span>}</div><div class="answers">@foreach(var a in Model.Answers){<article class="card card-pad answer-card @(a.IsOfficial?"official":"house")"><div class="answer-head"><span class="tag @(a.IsOfficial?"tag-official":"tag-house")">@(a.IsOfficial?"✓ Official rules reference":"◇ House rule / player variation")</span><span class="meta">@a.Username</span></div><p>@a.Text</p>@if(!string.IsNullOrWhiteSpace(a.RulebookCitationUrl)){<a class="source-link" href="@a.RulebookCitationUrl" target="_blank" rel="noopener noreferrer">📖 View cited rulebook page ↗</a>}<div class="meta" style="margin-top:12px">▲ @a.UpvoteCount helpful votes</div></article>}</div>@if(!Model.Answers.Any()){<div class="card empty"><p>No replies yet. Be the first to contribute.</p></div>}<div class="section-heading"><h2>Help answer this question</h2></div><div class="card card-pad"><p class="lead">Have an explanation? Help other players understand the rules.</p><a class="btn btn-outline" href="#" aria-disabled="true" title="Optional feature; backend submission not yet available" onclick="return false">Post an answer (coming soon)</a></div>
+@{
+    ViewData["Title"] = "Answers";
+}
+
+<a class="back"
+   asp-controller="Game"
+   asp-action="Details"
+   asp-route-id="@Model.Question.GameId">← Back to UNO questions</a>
+
+<div class="eyebrow">UNO / Discussion</div>
+
+<section class="question-detail">
+    <span class="tag">Question</span>
+    <h1>@Model.Question.Header</h1>
+    <p>@Model.Question.Body</p>
+    <div class="split">
+        <span class="meta">Asked by @Model.Question.Username</span>
+        <span class="meta">▲ @Model.Question.UpvoteCount votes</span>
+    </div>
+</section>
+
+<div class="answers-title">
+    <h2>Community answers</h2>
+    @if (!Model.Answers.Any())
+    {
+        <span class="status">Awaiting reply</span>
+    }
+    else
+    {
+        <span class="status answered">@Model.Answers.Count() replies</span>
+    }
+</div>
+
+<div class="answers">
+    @foreach (var a in Model.Answers)
+    {
+        <article class="card card-pad answer-card @(a.IsOfficial ? "official" : "house")">
+            <div class="answer-head">
+                <span class="tag @(a.IsOfficial ? "tag-official" : "tag-house")">@(a.IsOfficial ? "✓ Official rules reference" : "◇ House rule / player variation")</span>
+                <span class="meta">@a.Username</span>
+            </div>
+            <p>@a.Text</p>
+            @if (!string.IsNullOrWhiteSpace(a.RulebookCitationUrl))
+            {
+                <a class="source-link"
+                   href="@a.RulebookCitationUrl"
+                   target="_blank"
+                   rel="noopener noreferrer">📖 View cited rulebook page ↗</a>
+            }
+            <div class="meta" style="margin-top:12px">▲ @a.UpvoteCount helpful votes</div>
+        </article>
+    }
+</div>
+
+@if (!Model.Answers.Any())
+{
+    <div class="card empty">
+        <p>No replies yet. Be the first to contribute.</p>
+    </div>
+}
+
+<div class="section-heading">
+    <h2>Help answer this question</h2>
+</div>
+
+<div class="card card-pad">
+    <p class="lead">Have an explanation? Help other players understand the rules.</p>
+    <a class="btn btn-outline"
+       href="#"
+       aria-disabled="true"
+       title="Optional feature; backend submission not yet available"
+       onclick="return false">Post an answer (coming soon)</a>
+</div>

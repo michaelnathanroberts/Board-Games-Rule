@@ -1,11 +1,51 @@
 @model HomeViewModel
-@{ ViewData["Title"] = "Find a game"; }
-<section class="intro-panel"><div class="eyebrow">Made for game night</div><h1 class="page-title">Every rule, <em>a clearer answer.</em></h1><p class="lead">Find your game, settle the debate, and get back to playing.</p></section>
-<label class="label" for="game-search">Search games</label><div class="search"><input id="game-search" data-game-filter aria-label="Search games" placeholder="Search games like UNO or Catan..." type="search"/><button class="btn btn-primary" type="button" onclick="document.getElementById('game-search').focus()">Search</button></div>
-<div class="section-heading"><h2>Explore games</h2><span class="meta">Choose a game to view discussions</span></div>
-<div class="game-grid">
-@foreach (var game in Model.Games) {
-var cover = "cover-" + game.Title.ToLowerInvariant().Replace(" ", "-");
-<a class="game-tile card" data-game-name="@game.Title.ToLowerInvariant()" asp-controller="Game" asp-action="Index" asp-route-name="@game.Title"><span class="game-cover @cover"><img src="~/@game.ImagePath" alt="@game.Title cover" style="width:100%;height:100%;object-fit:cover;border-radius:13px"/></span><span class="tile-bottom">@game.Title<span class="arrow">↗</span></span></a>
+@{
+    ViewData["Title"] = "Find a game";
 }
+
+<section class="intro-panel">
+    <div class="eyebrow">Made for game night</div>
+    <h1 class="page-title">Every rule, <em>a clearer answer.</em></h1>
+    <p class="lead">Find your game, settle the debate, and get back to playing.</p>
+</section>
+
+<label class="label" for="game-search">Search games</label>
+<div class="search">
+    <input id="game-search"
+           data-game-filter
+           aria-label="Search games"
+           placeholder="Search games like UNO or Catan..."
+           type="search" />
+    <button class="btn btn-primary"
+            type="button"
+            onclick="document.getElementById('game-search').focus()">
+        Search
+    </button>
+</div>
+
+<div class="section-heading">
+    <h2>Explore games</h2>
+    <span class="meta">Choose a game to view discussions</span>
+</div>
+
+<div class="game-grid">
+    @foreach (var game in Model.Games)
+    {
+        var cover = "cover-" + game.Title.ToLowerInvariant().Replace(" ", "-");
+        <a class="game-tile card"
+           data-game-name="@game.Title.ToLowerInvariant()"
+           asp-controller="Game"
+           asp-action="Index"
+           asp-route-name="@game.Title">
+            <span class="game-cover @cover">
+                <img src="~/@game.ImagePath"
+                     alt="@game.Title cover"
+                     style="width:100%;height:100%;object-fit:cover;border-radius:13px" />
+            </span>
+            <span class="tile-bottom">
+                @game.Title
+                <span class="arrow">↗</span>
+            </span>
+        </a>
+    }
 </div>

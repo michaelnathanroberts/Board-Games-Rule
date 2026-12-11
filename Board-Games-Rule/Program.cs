@@ -1,18 +1,33 @@
 using Board_Games_Rule.Data;
 using Board_Games_Rule.Models.Tables;
 using Board_Games_Rule.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-bool sqliteDemo = builder.Environment.IsDevelopment()
-    && (OperatingSystem.IsLinux() || builder.Configuration.GetValue<bool>("Database:UseSqliteDemo"));
+if (Environment.GetEnvironmentVariable("PORT") is string port && int.TryParse(port, out _))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
+bool sqliteDemo = builder.Configuration.GetValue<bool>("Database:UseSqliteDemo")
+    || (builder.Environment.IsDevelopment() && OperatingSystem.IsLinux());
 if (sqliteDemo)
-    builder.Services.AddDbContext<BgrMainContext>(o => o.UseSqlite("Data Source=bgr-demo.db"));
+{
+    var sqlitePath = builder.Configuration["Database:SqlitePath"];
+    if (string.IsNullOrWhiteSpace(sqlitePath))
+        sqlitePath = "bgr-demo.db";
+    builder.Services.AddDbContext<BgrMainContext>(o => o.UseSqlite($"Data Source={sqlitePath}"));
+}
 else
     builder.Services.AddDbContext<BgrMainContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Michael")));
 builder.Services.AddControllersWithViews();
 builder.Services.AddDataProtection();
 builder.Services.AddSingleton<PrototypeVotes>();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 var app = builder.Build();
 if (sqliteDemo)
 {
@@ -36,8 +51,12 @@ if (sqliteDemo)
         db.SaveChanges();
     }
 }
+app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Home/Error"); app.UseHsts(); }
-app.UseHttpsRedirection();
+bool behindContainerProxy = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PORT"))
+    || string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
+if (!behindContainerProxy)
+    app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthorization();
 app.MapStaticAssets();

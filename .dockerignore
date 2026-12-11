@@ -1,0 +1,7 @@
+.git
+.vs
+.vercel
+**/bin
+**/obj
+**/bgr-demo.db*
+/Data

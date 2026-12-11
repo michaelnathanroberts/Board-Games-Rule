@@ -62,3 +62,4 @@ Thumbs.db
 **/bgr-demo.db
 **/bgr-demo.db-shm
 **/bgr-demo.db-wal
+.vercel
